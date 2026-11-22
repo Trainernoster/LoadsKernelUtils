@@ -5,6 +5,7 @@ import json, re, sys, argparse, shutil
 from pathlib import Path
 from importlib.metadata import version
 from datetime import datetime
+from urllib.parse import quote
 
 import loadskernelutils
 
@@ -16,6 +17,12 @@ GREEN  = '\033[32m'
 YELLOW = '\033[33m'
 BLUE   = '\033[34m'
 RESET  = '\033[0m'
+
+# -----------------------------------
+# Export
+# -----------------------------------
+EXPORT_TXT = True
+EXPORT_MD = True
 
 # -----------------------------------
 # Arguments
@@ -372,15 +379,40 @@ def main(module_path: Path = None, export: bool = None):
     if export == True:
         current_time = datetime.now().strftime("%H%M%S")
         current_date = datetime.now().strftime("%d%m%Y")
-        report = module_path / Path(f'patch_report_{current_date}_{current_time}.text')
-        # Write report
-        with open(report, "w", encoding="utf-8") as file:
-            for p in performed_patches:
-                status = 'successfully' if p['success'] else 'unsuccessfully'
-                lines = f'Patch starts at line: {p['start_line']} and ends at line: {p['end_line']} in file {p['target_file']}.' if p['success'] else ''
-                info = f'{p['info']}' if p['info'] != None else ''
-                file.write(f"{p['id']}: \'{p['name']}\' was {status} patched! {lines} {info}\n")
-        print(f'Reprot exported to: {report}')
+        ### .txt
+        if EXPORT_TXT:
+            report = module_path / Path(f'patch_report_{current_date}_{current_time}.text')
+            # Write report
+            with open(report, "w", encoding="utf-8") as file:
+                for p in performed_patches:
+                    status = 'successfully' if p['success'] else 'unsuccessfully'
+                    lines = f'Patch starts at line: {p['start_line']} and ends at line: {p['end_line']} in file {p['target_file']}.' if p['success'] else ''
+                    info = f'{p['info']}' if p['info'] != None else ''
+                    file.write(f'{p['id']}: \'{p['name']}\' was {status} patched! {lines} {info}\n')
+            print(f'Reprot exported to: {report}')
+        ### .md
+        if EXPORT_MD:
+            report = module_path / Path(f'patch_report_{current_date}_{current_time}.md')
+            # Write report
+            with open(report, "w", encoding="utf-8") as file:
+                # Headline
+                file.write('|id|name|success|start line|end line|file|info|\n')
+                file.write('|--|----|-------|----------|--------|----|----|\n')
+                for p in performed_patches:
+                    status = '<span style="color:green">successfully</span>' if p['success'] else '<span style="color:red">unsuccessfully</span>'
+                    if p['success']:
+                        _target = Path(p['target_file'])
+                        _uri = 'vscode://file/' + quote(_target.as_posix(), safe='/:') + f':{p['start_line']}'
+                        lines = (
+                            f'|<span style=\"color:yellow\">{p['start_line']}</span>'
+                            f'|<span style=\"color:yellow\">{p['end_line']}</span>'
+                            f'|<span style=\"color:yellow\">[{_target.name}]({_uri})</span>|'
+                        )
+                    else:
+                        lines = '|-|-|-|'
+                    info = f'{p['info']}' if p['info'] != None else ''
+                    file.write(f'|<span style=\"color:blue\">{p['id']}</span>|{p['name']}|{status}{lines}{info}|\n')
+            print(f'Reprot exported to: {report}')
 
 # -----------------------------------
 # Entry point for manuel execution
