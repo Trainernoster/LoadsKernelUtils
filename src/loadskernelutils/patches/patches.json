@@ -2,6 +2,7 @@
     "patches": [
         "../file_handling/patches.json",
         "../control_surfaces/patches.json",
-        "../progress_bar/patches.json"
+        "../progress_bar/patches.json",
+        "../sensor/patches.json"
     ]
 }

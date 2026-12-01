@@ -1,0 +1,26 @@
+{
+    "patches": [        
+        {
+            "patch_name": "comment_post_processing",
+            "patch_type": "comment_block",
+            "target_file": "./loadskernel/equations/common.py",
+            "anchor_type": "function",
+            "anchor": "get_sensor_onflow",
+            "anchor_ids": "all",
+            "shift": "auto",
+            "length": 28
+        },
+        {
+            "patch_name": "new_sensor_logic",
+            "patch_type": "add",
+            "patch_with_distance": true,
+            "target_file": "./loadskernel/equations/common.py",
+            "patch_file": "./sensor/new_sensor_logic.py",
+            "anchor_type": "function",
+            "anchor": "windsensor",
+            "anchor_ids": "all",
+            "where": "after",
+            "shift": "auto"
+        }
+    ]
+}
