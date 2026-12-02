@@ -1,11 +1,11 @@
 # Dokumentation Sensor Logic
 
 ## General information of Modifications:
-| Target file/files                 | Modified functions| Added functions         |
-|-----------------------------------|-------------------|-------------------------|
-| ./loadskernel/equations/common.py | get_sensor_onflow | get_sensor_rigidflow    |
-|                                   |                   | get_sensor_flexibleflow |
-|                                   |                   | get_sensor_gustflow     |
+| Target file/files                 | Modified functions | Added functions         |
+|-----------------------------------|--------------------|-------------------------|
+| ./loadskernel/equations/common.py | get_sensor_onflow  | get_sensor_rigidflow    |
+|                                   |                    | get_sensor_flexibleflow |
+|                                   |                    | get_sensor_gustflow     |
 
 ## ./loadskernel/equations/common.py get_sensor_onflow()
 The get_senosr_onflow() function still returns the corrected flow field at the sensor's location.
